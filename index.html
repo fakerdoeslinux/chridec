@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fakrsearx</title>
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin>
+  <link href="https://fonts.cdnfonts.com/css/iosevka-nerd-font" rel="stylesheet">
+  <!-- Scramjet proxy (scamjet) -->
+  <script src="https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js" defer></script>
+  <script type="module">
+    import * as BareMux from "https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.7/dist/index.mjs";
+    window.BareMux = BareMux;
+  </script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/mshaugh/nerdfont-webfonts@v3.3.0/build/iosevka-nerd-mono-regular.css');
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #141414;
+      --bg3: #1c1c1c;
+      --fg: #f2f2f2;
+      --muted: #a8a8a8;
+      --line: #2e2e2e;
+      --line2: #444;
+      --accent: #ffffff;
+      --radius: 4px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Iosevka Nerd Font Mono', 'Iosevka NFM', 'Iosevka Nerd Font', 'IosevkaTerm Nerd Font Mono', 'Iosevka', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--fg); }
+    button, input, select {
+      font: inherit;
+      color: var(--fg);
+      background: var(--bg2);
+      border: 1px solid var(--line2);
+      border-radius: var(--radius);
+    }
+    button { cursor: pointer; padding: 8px 14px; }
+    button:hover, .tab.active { background: var(--fg); color: #000; }
+    button.ghost { background: transparent; border: 1px solid var(--line2); }
+    button.ghost:hover { background: var(--bg3); color: var(--fg); }
+    input, select { padding: 10px 12px; width: 100%; outline: none; }
+    input:focus, select:focus { border-color: #888; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { padding: 28px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    .brand { font-size: 28px; letter-spacing: 2px; font-weight: 700; margin: 0; }
+    .brand span { color: var(--muted); font-weight: 400; }
+    .tagline { color: var(--muted); margin: 6px 0 0; font-size: 13px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 0; }
+    .tab { padding: 8px 14px; border: 1px solid var(--line2); background: transparent; color: var(--fg); border-radius: var(--radius); font-size: 13px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* search */
+    .search-box { margin: 30px 0 10px; }
+    .search-row { display: flex; gap: 10px; align-items: stretch; }
+    .search-row input { flex: 1; font-size: 16px; padding: 14px 14px; background: #0f0f0f; }
+    .search-row button { padding: 14px 20px; white-space: nowrap; font-weight: 700; }
+    .engine-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; color: var(--muted); font-size: 13px; align-items: center; }
+    .engine-row label { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
+    .engine-row input[type="radio"] { width: auto; accent-color: #fff; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 10px; }
+
+    /* note */
+    .note {
+      margin-top: 28px;
+      border: 1px solid #555;
+      background: #111;
+      padding: 18px 18px 16px;
+      border-radius: var(--radius);
+    }
+    .note-label {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border: 1px solid #fff;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .note p { margin: 0; color: #ddd; font-size: 13px; line-height: 1.7; }
+    .note .sig { margin-top: 10px; color: var(--muted); }
+
+    /* games */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 16px; align-items: end; }
+    .toolbar .field { flex: 1; min-width: 180px; }
+    .toolbar label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stats { color: var(--muted); font-size: 12px; margin: 8px 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--bg2);
+      padding: 14px;
+      border-radius: var(--radius);
+      display: flex; flex-direction: column; gap: 10px;
+      min-width: 0;
+    }
+    .card:hover { border-color: #666; }
+    .card-title { font-size: 14px; font-weight: 600; word-break: break-word; }
+    .card-meta { font-size: 11px; color: var(--muted); min-height: 16px; word-break: break-word; }
+    .card-actions { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+    .card-actions button, .card-actions a.btn {
+      font-size: 12px; padding: 7px 10px; text-decoration: none;
+      border: 1px solid var(--line2); border-radius: var(--radius); background: transparent; color: var(--fg);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .card-actions button:hover, .card-actions a.btn:hover { background: var(--fg); color: #000; }
+    .pill { font-size: 10px; color: var(--muted); border: 1px solid var(--line); padding: 2px 6px; border-radius: 3px; display: inline-block; }
+    .section-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin: 24px 0 8px; flex-wrap:wrap; }
+    .section-head h2 { margin:0; font-size: 16px; font-weight: 600; }
+    .section-head p { margin:0; color:var(--muted); font-size:12px; }
+    .divider { border: none; border-top: 1px solid var(--line); margin: 22px 0; }
+    .empty { color: var(--muted); padding: 24px 0; font-size: 13px; }
+    .load-more { margin-top: 16px; }
+    footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .small { font-size: 12px; color: var(--muted); }
+    .kbd { border:1px solid var(--line2); padding:1px 5px; border-radius:3px; font-size: 11px; color: var(--muted); }
+
+    /* proxy */
+    .proxy-wrap { margin-top: 10px; }
+    .proxy-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:stretch; margin: 10px 0; }
+    .proxy-bar input { flex:1; min-width: 220px; background:#0f0f0f; }
+    .proxy-bar button { white-space:nowrap; }
+    .proxy-controls { display:flex; gap:8px; flex-wrap:wrap; margin: 0 0 10px; }
+    .proxy-controls button { padding:8px 10px; font-size:12px; }
+    .proxy-status { color: var(--muted); font-size: 12px; margin: 8px 0 10px; min-height: 18px; }
+    .proxy-status.ok { color: #d7d7d7; }
+    .proxy-status.err { color: #fff; }
+    .proxy-frame-shell {
+      border: 1px solid var(--line2);
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 62vh;
+      position: relative;
+    }
+    .proxy-frame-shell iframe {
+      width: 100%;
+      height: 62vh;
+      min-height: 480px;
+      border: 0;
+      background: #fff;
+      display: block;
+    }
+    .proxy-frame-empty {
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      color: var(--muted); font-size: 13px; padding: 20px; text-align:center; pointer-events:none;
+    }
+    .proxy-settings { display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:end; margin-top: 12px; }
+    .proxy-settings .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .proxy-settings .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    @media (max-width: 800px) { .proxy-settings { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .search-row { flex-direction: column; }
+      .brand { font-size: 24px; }
+      .proxy-bar { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 class="brand">fakr<span>searx</span></h1>
+      <p class="tagline">minimal search + games hub</p>
+      <nav aria-label="sections">
+        <button class="tab active" data-tab="search">search</button>
+        <button class="tab" data-tab="games">my games</button>
+        <button class="tab" data-tab="gnmath">gn-math games</button>
+        <button class="tab" data-tab="proxy">proxy</button>
+        <button class="tab" data-tab="about">about</button>
+      </nav>
+    </header>
+    <!-- SEARCH -->
+    <section id="panel-search" class="panel active">
+      <div class="search-box">
+        <div class="search-row">
+          <input id="q" type="text" placeholder="search the web..." autocomplete="off" spellcheck="false" />
+          <button id="go">search</button>
+        </div>
+        <div class="engine-row" id="engineRow">
+          <span style="color:#777;">engine:</span>
+          <label><input type="radio" name="engine" value="startpage" checked> startpage</label>
+          <label><input type="radio" name="engine" value="duckduckgo"> duckduckgo</label>
+          <label><input type="radio" name="engine" value="google"> google</label>
+        </div>
+        <div class="hint">press <span class="kbd">enter</span> to search. opens results in a new tab. &bull; tip: use startpage/duckduckgo for more privacy.</div>
+      </div>
+
+      <div class="note" role="note" aria-label="Important note">
+        <div class="note-label">Important Note</div>
+        <p>to anyone who uses this proxy in your classroom dont abuse the use of proxy's and use them for going into inaporporate websites or watching movies cause you might get in trouble for that only use them in green zone based hours like: lunch hour or PE maybe in 7th hour like i have which is ms Simpson just dont abuse the use of proxy's</p>
+        <p class="sig">From -Aden T.</p>
+      </div>
+
+      <div style="margin-top:26px;">
+        <div class="section-head">
+          <h2>quick links</h2>
+          <p>local stuff</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="ghost" onclick="showTab('games')">open my games</button>
+          <button class="ghost" onclick="showTab('gnmath')">browse gn-math games</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY GAMES -->
+    <section id="panel-games" class="panel">
+      <div class="section-head">
+        <h2>my html games</h2>
+        <p>your local games, playable offline (once downloaded/hosted) + downloadable</p>
+      </div>
+      <div class="toolbar">
+        <div class="field">
+          <label for="localSearch">filter</label>
+          <input id="localSearch" type="text" placeholder="type to filter games..." />
+        </div>
+        <div class="field" style="max-width:260px;">
+          <label for="localCat">category</label>
+          <select id="localCat"><option value="all">all categories</option></select>
+        </div>
+      </div>
+      <div class="stats" id="localStats"></div>
+      <div class="grid" id="localGrid"></div>
+      <div id="localEmpty" class="empty" style="display:none;">no games match that filter.</div>
+    </section>
+
+    <!-- PROXY -->
+    <section id="panel-proxy" class="panel">
+      <div class="section-head">
+        <h2>web proxy</h2>
+        <p>scramjet (scamjet) proxy mode</p>
+      </div>
+
+      <div class="note" style="margin-top:0; margin-bottom:14px;">
+        <div class="note-label">Proxy Note</div>
+        <p>this runs a Scramjet-powered proxy tab using a service worker + BareMux + Epoxy transport. it needs to be opened from a web server (http/https), not as a plain <span class="kbd">file://</span> page. the wisp server you pick must be reachable from your network.</p>
+      </div>
+
+      <div class="proxy-wrap">
+        <div class="proxy-bar">
+          <input id="proxyUrl" type="text" placeholder="enter a url (example: https://example.com) or search text..." autocomplete="off" spellcheck="false" />
+          <button id="proxyGo">go</button>
+          <button id="proxyOpenNew" class="ghost" title="open proxied URL in a new tab">open tab</button>
+        </div>
+        <div class="proxy-controls">
+          <button id="proxyBack" class="ghost">back</button>
+          <button id="proxyFwd" class="ghost">forward</button>
+          <button id="proxyReload" class="ghost">reload</button>
+          <button id="proxyHome" class="ghost">home</button>
+        </div>
+        <div class="proxy-status" id="proxyStatus">proxy not initialized yet.</div>
+
+        <div class="proxy-frame-shell">
+          <div class="proxy-frame-empty" id="proxyEmpty">proxy frame will appear here</div>
+          <iframe id="proxyFrame" title="proxy frame" allow="fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; geolocation; camera; microphone"></iframe>
+        </div>
+
+        <div class="proxy-settings">
+          <div class="field">
+            <label for="proxyWisp">wisp server (websocket, required for Scramjet transport)</label>
+            <input id="proxyWisp" type="text" placeholder="wss://wisp.mercurywork.shop/" />
+          </div>
+          <div class="actions">
+            <button id="proxySaveWisp" class="ghost">save wisp</button>
+            <button id="proxyResetWisp" class="ghost">reset default</button>
+          </div>
+        </div>
+        <div class="small" style="margin-top:8px; color:var(--muted);">
+          default wisp: <span class="kbd" id="proxyDefaultWispLabel"></span> &bull; service worker: <span class="kbd">./sw.js</span> &bull; bare worker: <span class="kbd">./bareworker.js</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- GN-MATH -->
+    <section id="panel-gnmath" class="panel">
+      <div class="section-head">
+        <h2>gn-math games</h2>
+        <p>catalog from gn-math.dev / gn-math assets (loads games from the source URLs)</p>
+      </div>
+      <div class="note" style="margin-top:0; margin-bottom:16px;">
+        <div class="note-label">Note</div>
+        <p>these gn-math games are linked to their online source files (GitHub/raw). "Play" opens the game. "Download" saves the HTML file when the source allows it. if a download is blocked by the browser/CORS, use the "source" link and save it manually. some games need internet to load assets even after opening.</p>
+      </div>
+      <div class="toolbar">
+        <div class="field">
+          <label for="gnSearch">search gn-math catalog</label>
+          <input id="gnSearch" type="text" placeholder="search 900+ games..." />
+        </div>
+        <div class="field" style="max-width:220px;">
+          <label for="gnSort">sort</label>
+          <select id="gnSort">
+            <option value="name">name (A-Z)</option>
+            <option value="id">id (newest)</option>
+          </select>
+        </div>
+      </div>
+      <div class="stats" id="gnStats"></div>
+      <div class="grid" id="gnGrid"></div>
+      <div id="gnEmpty" class="empty" style="display:none;">no games match that search.</div>
+      <div class="load-more"><button id="gnMore" class="ghost" style="display:none;">load more</button></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="panel-about" class="panel">
+      <div class="section-head">
+        <h2>about fakrsearx</h2>
+        <p>what this is</p>
+      </div>
+      <div class="note" style="margin-top:0;">
+        <div class="note-label">Info</div>
+        <p><strong>fakrsearx</strong> is a minimal black-and-white school-friendly search/games page. it uses Startpage, DuckDuckGo, and Google for searches, and includes a local HTML games library plus a gn-math catalog browser.</p>
+        <p class="sig">made by Aden T. &bull; keep it responsible.</p>
+      </div>
+      <hr class="divider">
+      <div class="small">
+        <p style="margin:0 0 8px;"><strong>how to use</strong></p>
+        <p style="margin:0 0 6px;">- <strong>Search:</strong> pick an engine, type, hit enter.</p>
+        <p style="margin:0 0 6px;">- <strong>My Games:</strong> play your local HTML files or download them.</p>
+        <p style="margin:0 0 6px;">- <strong>GN-Math:</strong> browse the gn-math catalog and open/download games.</p>
+        <p style="margin:0 0 6px;">- <strong>Hosting:</strong> this is a static site (just HTML/JS/JSON/files) so it can be uploaded to Amazon S3 static hosting like <span class="kbd">chridec.s3.amazonaws.com/index.html</span>.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div>fakrsearx &bull; black/white minimal</div>
+      <div>from -Aden T.</div>
+    </footer>
+  </div>
+  <script>
+    // -------- tabs --------
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    function showTab(name) {
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+      if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+    }
+    tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+    window.addEventListener('hashchange', () => {
+      const h = (location.hash || '#search').replace('#','');
+      if (document.getElementById('panel-' + h)) showTab(h);
+    });
+
+    // -------- search --------
+    const q = document.getElementById('q');
+    const go = document.getElementById('go');
+    function getEngine() {
+      const el = document.querySelector('input[name="engine"]:checked');
+      return el ? el.value : 'startpage';
+    }
+    function doSearch() {
+      const query = q.value.trim();
+      if (!query) { q.focus(); return; }
+      let url;
+      const enc = encodeURIComponent(query);
+      if (getEngine() === 'duckduckgo') url = 'https://duckduckgo.com/?q=' + enc;
+      else if (getEngine() === 'google') url = 'https://www.google.com/search?q=' + enc;
+      else url = 'https://www.startpage.com/sp/search?query=' + enc; // startpage
+      window.open(url, '_blank', 'noopener');
+    }
+    go.addEventListener('click', doSearch);
+    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+
+    // -------- data --------
+    let DATA = { local: [], gn: [], cats: [] };
+    async function loadData() {
+      try {
+        const res = await fetch('games-data.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        DATA = await res.json();
+      } catch (e) {
+        console.warn('Could not load games-data.json', e);
+        DATA = { local: [], gn: [], cats: [] };
+      }
+      initLocal();
+      initGN();
+    }
+
+    // -------- local games --------
+    const localGrid = document.getElementById('localGrid');
+    const localSearch = document.getElementById('localSearch');
+    const localCat = document.getElementById('localCat');
+    const localStats = document.getElementById('localStats');
+    const localEmpty = document.getElementById('localEmpty');
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function initLocal() {
+      const cats = DATA.cats || [];
+      cats.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        localCat.appendChild(opt);
+      });
+      renderLocal();
+      localSearch.addEventListener('input', renderLocal);
+      localCat.addEventListener('change', renderLocal);
+    }
+
+    function renderLocal() {
+      const term = localSearch.value.trim().toLowerCase();
+      const cat = localCat.value;
+      const items = (DATA.local || []).filter(g => {
+        if (cat !== 'all' && g.category !== cat) return false;
+        if (term && !(g.name || '').toLowerCase().includes(term)) return false;
+        return true;
+      });
+      localStats.textContent = items.length + ' game(s) shown' + (term || cat !== 'all' ? ' (filtered)' : '') + ' • ' + (DATA.local||[]).length + ' total';
+      localGrid.innerHTML = items.map(g => {
+        const name = escapeHtml(g.name);
+        const cat = escapeHtml(g.category || '');
+        const file = encodeURI(g.file).replace(/'/g, '%27');
+        const dlName = escapeHtml((g.name || 'game') + '.html');
+        return `
+          <div class="card">
+            <div class="card-title">${name}</div>
+            <div class="card-meta"><span class="pill">${cat}</span> <span class="pill">local</span></div>
+            <div class="card-actions">
+              <a class="btn" href="${file}" target="_blank" rel="noopener">play</a>
+              <a class="btn" href="${file}" download="${dlName}">download</a>
+            </div>
+          </div>`;
+      }).join('');
+      localEmpty.style.display = items.length ? 'none' : 'block';
+    }
+    // -------- gn-math games --------
+    const gnGrid = document.getElementById('gnGrid');
+    const gnSearch = document.getElementById('gnSearch');
+    const gnSort = document.getElementById('gnSort');
+    const gnStats = document.getElementById('gnStats');
+    const gnEmpty = document.getElementById('gnEmpty');
+    const gnMore = document.getElementById('gnMore');
+    let gnFiltered = [];
+    let gnShown = 0;
+    const GN_PAGE = 60;
+
+    function initGN() {
+      renderGN(true);
+      gnSearch.addEventListener('input', () => renderGN(true));
+      gnSort.addEventListener('change', () => renderGN(true));
+      gnMore.addEventListener('click', () => { gnShown += GN_PAGE; renderGNCards(); });
+    }
+
+    function renderGN(reset) {
+      const term = gnSearch.value.trim().toLowerCase();
+      let items = (DATA.gn || []).slice();
+      if (term) items = items.filter(g => (g.name || '').toLowerCase().includes(term) || String(g.id).includes(term));
+      if (gnSort.value === 'name') items.sort((a,b) => (a.name||'').localeCompare(b.name||''));
+      else items.sort((a,b) => (b.id||0) - (a.id||0));
+      gnFiltered = items;
+      if (reset) gnShown = GN_PAGE;
+      renderGNCards();
+    }
+
+    function renderGNCards() {
+      const items = gnFiltered;
+      const slice = items.slice(0, gnShown);
+      gnStats.textContent = slice.length + ' of ' + items.length + ' game(s) shown' + (gnSearch.value.trim() ? ' (filtered)' : '') + ' • ' + (DATA.gn||[]).length + ' total in catalog';
+      gnGrid.innerHTML = slice.map(g => {
+        const name = escapeHtml(g.name || ('Game ' + g.id));
+        const url = escapeHtml(g.url || '');
+        const raw = g.url || '';
+        const safeName = escapeHtml((g.name || 'game').replace(/[^\w\s.-]+/g,'_') + '.html');
+        // play: open the raw html via a local player wrapper that fetches it
+        const playHref = 'play.html?name=' + encodeURIComponent(g.name || 'game') + '&url=' + encodeURIComponent(raw);
+        return `
+          <div class="card">
+            <div class="card-title">${name}</div>
+            <div class="card-meta"><span class="pill">gn-math</span> <span class="pill">#${g.id}</span></div>
+            <div class="card-actions">
+              <a class="btn" href="${playHref}" target="_blank" rel="noopener">play</a>
+              <button class="btn" onclick="downloadGame('${escapeHtml(raw)}','${safeName}', this)">download</button>
+              <a class="btn" href="${url}" target="_blank" rel="noopener" title="open source file">source</a>
+            </div>
+          </div>`;
+      }).join('');
+      gnEmpty.style.display = items.length ? 'none' : 'block';
+      gnMore.style.display = items.length > gnShown ? 'inline-block' : 'none';
+    }
+
+    async function downloadGame(url, filename, btn) {
+      if (!url) return;
+      const orig = btn.textContent;
+      btn.textContent = '...';
+      btn.disabled = true;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        const obj = URL.createObjectURL(blob);
+        a.href = obj;
+        a.download = filename || 'game.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(obj), 1000);
+        btn.textContent = 'saved';
+      } catch (e) {
+        // fallback: open the source so user can save manually
+        window.open(url, '_blank', 'noopener');
+        btn.textContent = 'opened';
+      } finally {
+        setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 1200);
+      }
+    }
+
+    // -------- proxy (Scramjet / "scamjet") --------
+    const PROXY_DEFAULT_WISP = 'wss://wisp.mercurywork.shop/'; // public demo wisp; replace with your own if blocked
+    const PROXY_WISP_KEY = 'fakrsearx_wisp';
+    const proxyUrl = document.getElementById('proxyUrl');
+    const proxyGo = document.getElementById('proxyGo');
+    const proxyOpenNew = document.getElementById('proxyOpenNew');
+    const proxyBack = document.getElementById('proxyBack');
+    const proxyFwd = document.getElementById('proxyFwd');
+    const proxyReload = document.getElementById('proxyReload');
+    const proxyHome = document.getElementById('proxyHome');
+    const proxyStatus = document.getElementById('proxyStatus');
+    const proxyFrame = document.getElementById('proxyFrame');
+    const proxyEmpty = document.getElementById('proxyEmpty');
+    const proxyWisp = document.getElementById('proxyWisp');
+    const proxySaveWisp = document.getElementById('proxySaveWisp');
+    const proxyResetWisp = document.getElementById('proxyResetWisp');
+    const proxyDefaultWispLabel = document.getElementById('proxyDefaultWispLabel');
+
+    let scramjet = null;
+    let bareMuxConn = null;
+    let proxyReady = false;
+    let proxyInitPromise = null;
+
+    function setProxyStatus(msg, kind) {
+      proxyStatus.textContent = msg;
+      proxyStatus.className = 'proxy-status' + (kind ? ' ' + kind : '');
+    }
+
+    function getWispUrl() {
+      const v = (localStorage.getItem(PROXY_WISP_KEY) || PROXY_DEFAULT_WISP).trim();
+      return v || PROXY_DEFAULT_WISP;
+    }
+
+    function normalizeProxyInput(input) {
+      const v = (input || '').trim();
+      if (!v) return '';
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v)) return v;
+      // domain-like -> https, otherwise search
+      if (/^[^\s]+\.[^\s]{2,}(\/.*)?$/.test(v) && !v.includes(' ')) return 'https://' + v;
+      return 'https://duckduckgo.com/?q=' + encodeURIComponent(v);
+    }
+
+    function getBasePath() {
+      let p = location.pathname;
+      if (!p.endsWith('/')) p = p.substring(0, p.lastIndexOf('/') + 1);
+      return p;
+    }
+
+    async function registerProxySW() {
+      if (!('serviceWorker' in navigator)) {
+        throw new Error('Service workers are not supported in this browser.');
+      }
+      if (location.protocol === 'file:') {
+        throw new Error('Proxy needs http/https hosting (not file://). Upload/serve this folder first.');
+      }
+      const base = getBasePath();
+      const reg = await navigator.serviceWorker.register(base + 'sw.js', { scope: base });
+      await navigator.serviceWorker.ready;
+      // wait for controller if needed
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve) => {
+          const t = setTimeout(resolve, 1500);
+          navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); resolve(); }, { once: true });
+        });
+      }
+      return reg;
+    }
+
+    function getBareMux() {
+      // bare-mux module sets window.BareMux in our import; be tolerant of shapes
+      if (window.BareMux && window.BareMux.BareMuxConnection) return window.BareMux;
+      if (window.BareMux && window.BareMux.default && window.BareMux.default.BareMuxConnection) return window.BareMux.default;
+      return null;
+    }
+
+    async function initProxy() {
+      if (proxyReady) return;
+      if (proxyInitPromise) return proxyInitPromise;
+      proxyInitPromise = (async () => {
+        setProxyStatus('initializing proxy (service worker + scramjet + transport)...');
+        await registerProxySW();
+
+        // wait for scramjet bundle (defer script)
+        let tries = 0;
+        while (typeof $scramjetLoadController === 'undefined') {
+          if (++tries > 100) throw new Error('Scramjet bundle did not load (CDN blocked or offline).');
+          await new Promise(r => setTimeout(r, 100));
+        }
+        const { ScramjetController } = $scramjetLoadController();
+        const base = getBasePath();
+        if (!scramjet) {
+          scramjet = new ScramjetController({
+            prefix: base + 'scramjet/',
+            files: {
+              wasm: "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.wasm.wasm",
+              all: "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.all.js",
+              sync: "https://cdn.jsdelivr.net/gh/Destroyed12121/Staticsj@main/JS/scramjet.sync.js"
+            }
+          });
+          await scramjet.init();
+        }
+
+        const BM = getBareMux();
+        if (!BM) {
+          // wait a bit for module import
+          let t = 0;
+          while (!getBareMux()) {
+            if (++t > 50) throw new Error('BareMux did not load (CDN blocked or offline).');
+            await new Promise(r => setTimeout(r, 100));
+          }
+        }
+        const BareMuxLib = getBareMux();
+        const wispUrl = getWispUrl();
+        if (!bareMuxConn) {
+          bareMuxConn = new BareMuxLib.BareMuxConnection(base + 'bareworker.js');
+        }
+        await bareMuxConn.setTransport(
+          "https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs",
+          [{ wisp: wispUrl }]
+        );
+
+        proxyReady = true;
+        setProxyStatus('proxy ready. wisp: ' + wispUrl, 'ok');
+      })().catch((e) => {
+        proxyInitPromise = null;
+        proxyReady = false;
+        const msg = (e && e.message) ? e.message : String(e);
+        setProxyStatus('proxy error: ' + msg, 'err');
+        throw e;
+      });
+      return proxyInitPromise;
+    }
+
+    let proxyFrameObj = null;
+    function ensureProxyFrame() {
+      if (proxyFrameObj && proxyFrameObj.frame && proxyFrameObj.frame.isConnected) return proxyFrameObj;
+      // Prefer Scramjet frame API (handles encoding/navigation consistently)
+      if (scramjet && typeof scramjet.createFrame === 'function') {
+        proxyFrameObj = scramjet.createFrame();
+        const f = proxyFrameObj.frame;
+        f.id = 'proxyFrame';
+        f.title = 'proxy frame';
+        f.setAttribute('allow', 'fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; geolocation; camera; microphone');
+        f.style.width = '100%';
+        f.style.height = '62vh';
+        f.style.minHeight = '480px';
+        f.style.border = '0';
+        f.style.background = '#fff';
+        f.style.display = 'block';
+        // replace the static iframe
+        proxyFrame.replaceWith(f);
+        // keep reference for back/fwd/reload
+        window.__fakrsearxProxyFrameEl = f;
+        proxyFrameObj.frame.addEventListener('load', () => {
+          try {
+            // try to show actual URL when same-origin access is allowed by scramjet frame
+            const u = proxyFrameObj.url || proxyUrl.value;
+            if (u) setProxyStatus('loaded: ' + u, 'ok');
+          } catch (_) {
+            setProxyStatus('loaded.', 'ok');
+          }
+        });
+        return proxyFrameObj;
+      }
+      return null;
+    }
+
+    function frameGo(url) {
+      if (!scramjet) throw new Error('Proxy not initialized.');
+      const target = normalizeProxyInput(url);
+      if (!target) return;
+      proxyEmpty.style.display = 'none';
+      proxyUrl.value = target;
+
+      const frameObj = ensureProxyFrame();
+      if (frameObj && typeof frameObj.go === 'function') {
+        frameObj.go(target);
+        setProxyStatus('loading: ' + target, 'ok');
+        return;
+      }
+
+      // Fallback for builds exposing encodeUrl()
+      if (typeof scramjet.encodeUrl === 'function') {
+        const encoded = scramjet.encodeUrl(target);
+        const el = window.__fakrsearxProxyFrameEl || document.getElementById('proxyFrame');
+        el.src = encoded;
+        setProxyStatus('loading: ' + target, 'ok');
+        return;
+      }
+
+      throw new Error('Scramjet controller has no createFrame/encodeUrl API.');
+    }
+
+    async function openProxied() {
+      const target = normalizeProxyInput(proxyUrl.value);
+      if (!target) { proxyUrl.focus(); return; }
+      try {
+        await initProxy();
+        frameGo(target);
+      } catch (_) { /* status already set */ }
+    }
+
+    async function openProxiedNewTab() {
+      const target = normalizeProxyInput(proxyUrl.value);
+      if (!target) { proxyUrl.focus(); return; }
+      try {
+        await initProxy();
+        let encoded = null;
+        if (scramjet && typeof scramjet.encodeUrl === 'function') encoded = scramjet.encodeUrl(target);
+        else if (proxyFrameObj && proxyFrameObj.frame && proxyFrameObj.frame.src) encoded = proxyFrameObj.frame.src;
+        if (encoded) window.open(encoded, '_blank', 'noopener');
+        else setProxyStatus('could not build proxied URL for new tab.', 'err');
+      } catch (_) {}
+    }
+
+    proxyGo.addEventListener('click', openProxied);
+    proxyUrl.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProxied(); });
+    proxyOpenNew.addEventListener('click', openProxiedNewTab);
+    function getProxyFrameEl() { return window.__fakrsearxProxyFrameEl || document.getElementById('proxyFrame'); }
+    proxyReload.addEventListener('click', () => {
+      try {
+        if (proxyFrameObj && typeof proxyFrameObj.reload === 'function') return proxyFrameObj.reload();
+      } catch (_) {}
+      const el = getProxyFrameEl();
+      if (el && el.contentWindow) { try { el.contentWindow.location.reload(); } catch (_) { if (el.src) el.src = el.src; } }
+    });
+    proxyBack.addEventListener('click', () => {
+      try {
+        if (proxyFrameObj && typeof proxyFrameObj.back === 'function') return proxyFrameObj.back();
+      } catch (_) {}
+      try { getProxyFrameEl().contentWindow.history.back(); } catch(_) {}
+    });
+    proxyFwd.addEventListener('click', () => {
+      try {
+        if (proxyFrameObj && typeof proxyFrameObj.forward === 'function') return proxyFrameObj.forward();
+      } catch (_) {}
+      try { getProxyFrameEl().contentWindow.history.forward(); } catch(_) {}
+    });
+    proxyHome.addEventListener('click', () => { proxyUrl.value = 'https://duckduckgo.com/'; openProxied(); });
+
+    proxyDefaultWispLabel.textContent = PROXY_DEFAULT_WISP;
+    proxyWisp.value = getWispUrl();
+    proxySaveWisp.addEventListener('click', async () => {
+      const v = proxyWisp.value.trim() || PROXY_DEFAULT_WISP;
+      localStorage.setItem(PROXY_WISP_KEY, v);
+      setProxyStatus('saved wisp: ' + v + ' (reconnecting transport)...');
+      try {
+        // force transport reconnect
+        if (proxyReady && bareMuxConn) {
+          await bareMuxConn.setTransport(
+            "https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs",
+            [{ wisp: v }]
+          );
+          setProxyStatus('wisp updated: ' + v, 'ok');
+        } else {
+          setProxyStatus('wisp saved. it will be used on next proxy start.', 'ok');
+        }
+      } catch (e) {
+        setProxyStatus('failed to set wisp: ' + ((e && e.message) || e), 'err');
+      }
+    });
+    proxyResetWisp.addEventListener('click', () => {
+      localStorage.removeItem(PROXY_WISP_KEY);
+      proxyWisp.value = PROXY_DEFAULT_WISP;
+      setProxyStatus('wisp reset to default.', 'ok');
+    });
+
+    // initialize proxy lazily when tab opened
+    const _origShowTab = showTab;
+    showTab = function(name) {
+      _origShowTab(name);
+      if (name === 'proxy') {
+        // warm up status; don't force full init until user clicks go (saves errors on file://)
+        if (location.protocol === 'file:') {
+          setProxyStatus('proxy UI loaded. host this folder over http/https to use Scramjet (service workers need a server).', 'err');
+        } else if (!proxyReady && !proxyInitPromise) {
+          setProxyStatus('ready. enter a URL and press go (Scramjet will initialize on first use).');
+        }
+      }
+    };
+
+    // -------- init --------
+    loadData();
+    const initHash = (location.hash || '#search').replace('#','');
+    if (document.getElementById('panel-' + initHash)) showTab(initHash);
+  </script>
+</body>
+</html>
